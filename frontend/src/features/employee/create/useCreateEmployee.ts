@@ -1,21 +1,20 @@
-import { useState, useCallback } from "react";
-// Explicitly separate Types from React
-import type { ChangeEvent, FormEvent } from "react";
-
-// Import Types and Enums separately from your employee types
-import { EmployeeRoleType, AddressType } from "../types/employee.types";
-import type { CreateEmployeeDto } from "../types/employee.types";
+import { useCallback, useState } from "react";
+import type { CreateEmployeeDto } from "../types/create-employee.dto";
+import { AddressType, EmployeeRoleType } from "../types/employee.types";
 
 export const useCreateEmployee = () => {
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-
   const [formData, setFormData] = useState<CreateEmployeeDto>({
     empId: "",
     firstName: "",
+    middleName: "",
     lastName: "",
     email: "",
+    bloodGroup: "O+",
+    gender: "MALE",
+    dob: "",
     role: EmployeeRoleType.USER,
+    hireDate: "",
+    status: "ACTIVE",
     addresses: [
       {
         type: AddressType.HOME,
@@ -28,37 +27,61 @@ export const useCreateEmployee = () => {
     ],
   });
 
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  /**
+   * Handle basic field change
+   */
   const handleChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const { name, value } = e.target;
-      setFormData((prev) => ({ ...prev, [name]: value }));
+
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
     },
     [],
   );
 
+  /**
+   * Handle address field change
+   */
   const handleAddressChange = useCallback(
-    (index: number, e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    (
+      index: number,
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    ) => {
       const { name, value } = e.target;
+
       setFormData((prev) => {
         const updatedAddresses = [...prev.addresses];
-        // We cast name as key of our address object for type safety
+
         updatedAddresses[index] = {
           ...updatedAddresses[index],
           [name]: value,
         };
-        return { ...prev, addresses: updatedAddresses };
+
+        return {
+          ...prev,
+          addresses: updatedAddresses,
+        };
       });
     },
     [],
   );
 
+  /**
+   * Add new address
+   */
   const addAddress = useCallback(() => {
     setFormData((prev) => ({
       ...prev,
       addresses: [
         ...prev.addresses,
         {
-          type: AddressType.WORK,
+          type: AddressType.HOME,
           street: "",
           city: "",
           state: "",
@@ -69,43 +92,45 @@ export const useCreateEmployee = () => {
     }));
   }, []);
 
-  const removeAddress = useCallback((indexToRemove: number) => {
+  /**
+   * Remove address
+   */
+  const removeAddress = useCallback((index: number) => {
     setFormData((prev) => ({
       ...prev,
-      addresses: prev.addresses.filter((_, index) => index !== indexToRemove),
+      addresses: prev.addresses.filter((_, i) => i !== index),
     }));
   }, []);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
+  /**
+   * Submit form
+   */
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
 
-    try {
-      const response = await fetch("http://localhost:3000/api/employees", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      try {
+        setIsLoading(true);
+        setError(null);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          Array.isArray(errorData.message)
-            ? errorData.message.join(", ")
-            : errorData.message || "Failed to create employee",
-        );
+        console.log("Submitting Employee:", formData);
+
+        // Example API call
+        // await employeeApi.createEmployee(formData)
+
+        // simulate API
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
+        alert("Employee created successfully!");
+
+        setIsLoading(false);
+      } catch (err: any) {
+        setError(err.message || "Failed to create employee");
+        setIsLoading(false);
       }
-
-      alert("Employee Created Successfully!");
-    } catch (err: any) {
-      setError(
-        err instanceof Error ? err.message : "An unknown error occurred",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [formData],
+  );
 
   return {
     formData,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Employee } from "../../../entities/employee/employee.model";
+import type { Employee } from "../../../entities/employee/models/employee.model";
 import { employeeApi } from "../../../infrastructure/api/employee.api";
 
 export function useEmployeeList() {

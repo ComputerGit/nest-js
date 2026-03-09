@@ -1,9 +1,6 @@
 import apiClient from "../../../infrastructure/http/client";
-import { CreateEmployeeInput, EmployeeResponse } from "../types";
+import type { CreateEmployeeDto } from "../types/create-employee.dto";
 
-export const createEmployee = async (
-  data: CreateEmployeeInput,
-): Promise<EmployeeResponse> => {
-  // apiClient interceptor already returns 'response.data', so we just return the result
+export const createEmployee = async (data: CreateEmployeeDto) => {
   return apiClient.post("/employee", data);
 };

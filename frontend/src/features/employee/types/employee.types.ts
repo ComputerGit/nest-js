@@ -1,3 +1,4 @@
+//frontend\src\features\employee\types\employee.types.ts
 export const EmployeeRoleType = {
   ADMIN: "ADMIN",
   USER: "USER",
@@ -24,11 +25,11 @@ export interface AddressDto {
   country: string;
 }
 
-export interface CreateEmployeeDto {
-  empId: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: EmployeeRoleType;
-  addresses: AddressDto[];
-}
+// export interface CreateEmployeeDto {
+//   empId: string;
+//   firstName: string;
+//   lastName: string;
+//   email: string;
+//   role: EmployeeRoleType;
+//   addresses: AddressDto[];
+// }

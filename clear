@@ -1,0 +1,29 @@
+[33mcommit 515e84818b776a1102e719c39c5c379f2a2e3883[m[33m ([m[1;36mHEAD -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: ComputerGit <pcmeanscomputer@gmail.com>
+Date:   Fri Feb 20 17:54:13 2026 +0530
+
+    Fix Cloud Run port to 8080
+
+[33mcommit cc36cf29a6489663bf5ffa811f36ba921d5f5777[m
+Author: ComputerGit <pcmeanscomputer@gmail.com>
+Date:   Fri Feb 20 17:13:37 2026 +0530
+
+    Trigger redeploy
+
+[33mcommit 7bc0c9920231191a36960a258b2eccc6888ef353[m
+Author: ComputerGit <pcmeanscomputer@gmail.com>
+Date:   Fri Feb 20 17:06:32 2026 +0530
+
+    Fix Cloud Run deploy non-interactive
+
+[33mcommit 42391f4d6b94e1612565b665de9adf59e4382aac[m
+Author: ComputerGit <pcmeanscomputer@gmail.com>
+Date:   Fri Feb 20 16:53:22 2026 +0530
+
+    Cloud Run deployment setup
+
+[33mcommit e5d18d7f0105546f03fa8e571b6c302f0ce9c98f[m[33m ([m[1;31morigin/feature/landing-page-ui[m[33m, [m[1;32mfeature/landing-page-ui[m[33m)[m
+Author: ComputerGit <pcmeanscomputer@gmail.com>
+Date:   Thu Feb 12 14:20:33 2026 +0530
+
+    feat: setup project structure and add landing page

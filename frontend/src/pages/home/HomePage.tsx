@@ -1,10 +1,10 @@
-import { HomeHeader } from "./components/HomeHeader";
-import { HeroSection } from "./components/HeroSection";
-import { TrustedCompanies } from "./components/TrustedCompanies";
-import { FeaturesGrid } from "./components/FeaturesGrid";
-import { DeepDiveSection } from "./components/DeepDiveSection";
-import { FaqSection } from "./components/FaqSection";
-import { HomeFooter } from "./components/HomeFooter";
+import { HomeHeader } from "./ui/HomeHeader";
+import { HeroSection } from "./ui/HeroSection";
+import { TrustedCompanies } from "./ui/TrustedCompanies";
+import { FeaturesGrid } from "./ui/FeaturesGrid";
+import { DeepDiveSection } from "./ui/DeepDiveSection";
+import { FaqSection } from "./ui/FaqSection";
+import { HomeFooter } from "./ui/HomeFooter";
 
 export const HomePage = () => {
   return (

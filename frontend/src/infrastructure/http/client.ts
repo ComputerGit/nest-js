@@ -2,10 +2,11 @@ import axios from "axios";
 import type { AxiosInstance } from "axios";
 import type { AxiosRequestConfig } from "axios";
 import type { AxiosResponse } from "axios";
+import { API_BASE_URL } from "../config/env";
 
 // 1. Base Configuration
 const config: AxiosRequestConfig = {
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1",
+  baseURL: API_BASE_URL || "http://localhost:3000/api/v1",
   headers: {
     "Content-Type": "application/json",
   },

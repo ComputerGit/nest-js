@@ -1,7 +1,7 @@
+//features/employee/create/CreateEmployeeForm.tsx
+
 import React from "react";
 import { useCreateEmployee } from "./useCreateEmployee";
-// 'type' modifier is required for interfaces/types under verbatimModuleSyntax
-import type { CreateEmployeeDto } from "../types/employee.types";
 import { EmployeeRoleType } from "../types/employee.types";
 import { AddressType } from "../types/employee.types";
 

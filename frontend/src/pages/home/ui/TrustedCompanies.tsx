@@ -1,4 +1,3 @@
-import React from "react";
 import { Container, Text, Group } from "@mantine/core";
 
 export const TrustedCompanies = () => {
