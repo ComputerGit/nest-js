@@ -118,53 +118,101 @@ export const HomeHeader: React.FC = () => {
             </button>
           </div>
 
-          {/* Mobile Menu Button (Hamburger) */}
-          <div className="flex lg:hidden items-center">
+          {/* Floating Emerald Interactive Mobile Menu Button */}
+          <div className="flex lg:hidden items-center z-50">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-700 hover:text-black focus:outline-none"
               aria-label="Toggle menu"
+              className="
+                group relative flex items-center justify-center w-12 h-12 
+                rounded-full bg-[#13503B] border border-[#C5A059]/20
+                shadow-[0_4px_15px_rgba(19,80,59,0.4)]
+                transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]
+                hover:shadow-[0_8px_25px_rgba(197,160,89,0.25)] hover:border-[#C5A059]/60 hover:-translate-y-0.5
+                active:scale-90 active:shadow-[0_2px_10px_rgba(19,80,59,0.5)] active:translate-y-1
+              "
             >
-              <svg
-                className="h-7 w-7"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                {isMobileMenuOpen ? (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                ) : (
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                )}
-              </svg>
+              {/* Floating Antique Gold Aura on Hover */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#13503B] to-[#C5A059] opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-700 pointer-events-none"></div>
+
+              {/* Animated Hamburger Lines */}
+              <div className="relative w-5 h-3.5 z-10 flex flex-col justify-between">
+                {/* Top Line */}
+                <span
+                  className={`absolute left-0 h-[1.5px] bg-[#C5A059] transition-all duration-500 ease-in-out
+                    ${
+                      isMobileMenuOpen
+                        ? "top-1/2 -translate-y-1/2 rotate-45 w-full"
+                        : "top-0 w-full"
+                    }`}
+                />
+
+                {/* Middle Line - Shoots out to the right when opened */}
+                <span
+                  className={`absolute left-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-[#C5A059] transition-all duration-400 ease-in-out
+                    ${
+                      isMobileMenuOpen
+                        ? "opacity-0 translate-x-4 w-0"
+                        : "opacity-100 w-full group-hover:translate-x-0.5"
+                    }`}
+                />
+
+                {/* Bottom Line - Asymmetrical in resting state, full width on hover/open */}
+                <span
+                  className={`absolute left-0 h-[1.5px] bg-[#C5A059] transition-all duration-500 ease-in-out
+                    ${
+                      isMobileMenuOpen
+                        ? "top-1/2 -translate-y-1/2 -rotate-45 w-full"
+                        : "bottom-0 w-3/4 group-hover:w-full"
+                    }`}
+                />
+              </div>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Tier 2: Secondary Ribbon (Desktop Only) */}
-      <div className="hidden lg:block bg-gray-50 border-t border-gray-100">
+      {/* Tier 2: Secondary Ribbon (Desktop Only) - Editorial Luxury Edition */}
+      <div className="hidden lg:block bg-[#aabaac] border-t border-[#C5A059]/20 shadow-[inset_0_4px_6px_rgba(0,0,0,0.1)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex space-x-8 py-3">
-            {secondaryLinks.map((link) => (
-              <a
-                key={link}
-                href={`#${link.toLowerCase().replace(" ", "-")}`}
-                className="text-gray-600 hover:text-gray-900 text-sm font-semibold uppercase tracking-wider transition-colors"
-              >
-                {link}
-              </a>
-            ))}
+          {/* Centering the links makes it feel like a premium magazine layout */}
+          <div className="flex justify-center items-center space-x-12 py-3">
+            {secondaryLinks.map((link) => {
+              // Target the highest-value link to make it stand out
+              const isHighlight = link === "Price Calculators";
+
+              return (
+                <a
+                  key={link}
+                  href={`#${link.toLowerCase().replace(" ", "-")}`}
+                  className={`
+                    group relative flex items-center text-[0.65rem] xl:text-xs font-semibold uppercase tracking-[0.25em] transition-all duration-700 ease-out hover:-translate-y-[1px]
+                    ${isHighlight ? "text-[#f0a10d]" : "text-gray-300 hover:text-white"}
+                  `}
+                >
+                  {/* The 'Golden Beacon' eye-catcher for the highlighted conversion link */}
+                  {isHighlight && (
+                    <span className="absolute -left-4 flex h-1.5 w-1.5 items-center justify-center">
+                      {/* Layer 1: The expanding and fading radar ring (Ping effect) */}
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ef1410] opacity-75"></span>
+
+                      {/* Layer 2: The solid inner core with a static glow */}
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#efa110] shadow-[0_0_8px_rgba(239,161,16,0.8)]"></span>
+                    </span>
+                  )}
+
+                  {link}
+
+                  {/* Expanding underline on hover - Gold for the highlight, white for others */}
+                  <span
+                    className={`
+                    absolute -bottom-1.5 left-1/2 h-[1px] w-0 -translate-x-1/2 transition-all duration-700 ease-out group-hover:w-full
+                    ${isHighlight ? "bg-[#C5A059]" : "bg-white"}
+                  `}
+                  ></span>
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>

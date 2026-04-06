@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { GqlExecutionContext } from '@nestjs/graphql'; // 🚀 ADDED THIS IMPORT
 import { ROLES_KEY, IS_PUBLIC_KEY } from '../decorators/roles.decorator';
 
 @Injectable()
@@ -8,14 +9,12 @@ export class RolesGuard implements CanActivate {
 
   canActivate(context: ExecutionContext): boolean {
     // First priority: Check if the route is marked as public
-    // If it is, we skip all authentication and authorization checks entirely
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
 
     if (isPublic) {
-      // Route is public, allow access immediately without any session checks
       return true;
     }
 
@@ -25,16 +24,21 @@ export class RolesGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    const req = context.switchToHttp().getRequest();
+    // 🚀 THE FIX: Safely extract the request object for BOTH architectures
+    let req;
+    if (context.getType().toString() === 'graphql') {
+      const ctx = GqlExecutionContext.create(context);
+      req = ctx.getContext().req;
+    } else {
+      req = context.switchToHttp().getRequest();
+    }
 
     // If no specific roles are required, just check if user is authenticated
-    // This means the route is protected but doesn't require specific roles
     if (!requiredRoles || requiredRoles.length === 0) {
-      // User must have a session to access protected routes
       return !!req.session?.user;
     }
 
-    // If we reach here, specific roles are required
+    // If we reach here, specific roles are required.
     // First verify the user is authenticated
     if (!req.session?.user) {
       return false;

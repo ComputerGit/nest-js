@@ -6,11 +6,20 @@ import { HealthModule } from './health/health.module';
 import { TerminusModule } from '@nestjs/terminus';
 import { GracefulShutdownService } from './infrastructure/lifecycle/graceful-shutdown.service';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD, Reflector } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard';
 import { CacheModule } from './infrastructure/cache/cache.module';
 // import { UserModule } from './modules/user/user.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { QuotesModule } from './modules/quotes/quotes.module';
+import { PrometheusModule } from './infrastructure/monitoring/prometheus.module';
+import { MetricsInterceptor } from './common/interceptors/metrics.interceptor';
+import { CatalogModule } from './modules/catalog/catalog.module';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { join } from 'path';
+import { GqlThrottlerGuard } from './common/guards/gql-throttler.guard';
+import { MediaModule } from './modules/media/media.module';
 
 @Module({
   imports: [
@@ -43,8 +52,19 @@ import { AuthModule } from './modules/auth/auth.module';
     TerminusModule,
     CacheModule,
     HealthModule,
-    EmployeeModule,
-    // UserModule,
+    MediaModule,
+    // EmployeeModule,
+    // QuotesModule,
+    PrometheusModule,
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'), // Auto-generates the schema here
+      sortSchema: true,
+      playground: true, // Enables the interactive UI in your browser
+      path: '/graphql', // The endpoint for your GraphQL API
+      context: ({ req, res }) => ({ req, res }),
+    }),
+    CatalogModule,
     AuthModule,
   ],
   providers: [
@@ -52,11 +72,15 @@ import { AuthModule } from './modules/auth/auth.module';
     GracefulShutdownService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: GqlThrottlerGuard, // Use the custom guard that handles both REST and GraphQL
     },
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: MetricsInterceptor, // This applies the tracker globally
     },
   ],
 })

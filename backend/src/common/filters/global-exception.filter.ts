@@ -1,3 +1,4 @@
+import { GqlContextType } from '@nestjs/graphql';
 import {
   ExceptionFilter,
   Catch,
@@ -14,6 +15,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const { httpAdapter } = this.httpAdapterHost;
 
+    // 🚀 Update this line to use the generic:
+    if (host.getType<GqlContextType>() === 'graphql') {
+      // Let Apollo Server handle its own error formatting
+      throw exception;
+    }
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
 

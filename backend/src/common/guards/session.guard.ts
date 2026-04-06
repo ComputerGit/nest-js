@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { GqlExecutionContext } from '@nestjs/graphql'; // 🚀 ADDED THIS IMPORT
 import { IS_PUBLIC_KEY } from '../decorators/roles.decorator';
 
 @Injectable()
@@ -18,8 +19,16 @@ export class SessionGuard implements CanActivate {
       return true;
     }
 
+    // 🚀 THE FIX: Safely extract the request object for BOTH architectures
+    let req;
+    if (context.getType().toString() === 'graphql') {
+      const ctx = GqlExecutionContext.create(context);
+      req = ctx.getContext().req;
+    } else {
+      req = context.switchToHttp().getRequest();
+    }
+
     // For non-public routes, check if there's a valid session
-    const req = context.switchToHttp().getRequest();
     return !!req.session?.user;
   }
 }

@@ -1,4 +1,3 @@
-import React from "react";
 // Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
 // Swiper modules

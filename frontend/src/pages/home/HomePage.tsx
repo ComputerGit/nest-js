@@ -1,8 +1,8 @@
 import { HomeHeader } from "./ui/HomeHeader";
 import { HeroSection } from "./ui/HeroSection";
-import { TrustedCompanies } from "./ui/TrustedCompanies";
-import { FeaturesGrid } from "./ui/FeaturesGrid";
-import { DeepDiveSection } from "./ui/DeepDiveSection";
+import { PriceCalculatorTeaser } from "./ui/PriceCalculatorTeaser";
+import { CustomerReviews } from "./ui/FeaturesGrid";
+import { ProjectJourneySection } from "./ui/DeepDiveSection";
 import { FaqSection } from "./ui/FaqSection";
 import { HomeFooter } from "./ui/HomeFooter";
 
@@ -12,9 +12,9 @@ export const HomePage = () => {
       <HomeHeader />
       <main>
         <HeroSection />
-        <TrustedCompanies />
-        <FeaturesGrid />
-        <DeepDiveSection />
+        <PriceCalculatorTeaser />
+        <CustomerReviews />
+        <ProjectJourneySection />
         <FaqSection />
       </main>
       <HomeFooter />
