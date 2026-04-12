@@ -72,14 +72,12 @@ export const AppRouter = () => {
           <Route path="/unauthorized" element={<div>Access Denied</div>} />
 
           {/* ================= PRIVATE ZONE (Admin Panel) ================= */}
-          {/* 1. The Layout Shell (Sidebar + Header) */}
-          <Route element={<MainLayout />}>
-            {/* 2. Security Check (Must be Logged In) */}
-            <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
               <Route path="/profile" element={<div>My Profile</div>} />
 
-              {/* 3. STRICT ADMIN ZONE (Must be 'admin') */}
-              <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+              {/* 3. STRICT ADMIN ZONE (Must be 'ADMIN') */}
+              <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
                 <Route path="/admin" element={<AdminDashboard />} />
 
                 {/* 🚨 FIXED: Moved employee registration INSIDE the admin check */}
@@ -92,7 +90,7 @@ export const AppRouter = () => {
               {/* 4. SHARED WORKSPACE ZONE (Employees & Admins) */}
               <Route
                 element={
-                  <ProtectedRoute allowedRoles={["employee", "admin"]} />
+                  <ProtectedRoute allowedRoles={["EMPLOYEE", "ADMIN"]} />
                 }
               >
                 <Route path="/workspace" element={<div>My Workspace</div>} />

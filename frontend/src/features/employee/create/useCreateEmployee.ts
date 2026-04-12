@@ -1,20 +1,15 @@
 import { useCallback, useState } from "react";
 import type { CreateEmployeeDto } from "../types/create-employee.dto";
 import { AddressType, EmployeeRoleType } from "../types/employee.types";
+import { createEmployee } from "./api";
 
 export const useCreateEmployee = () => {
   const [formData, setFormData] = useState<CreateEmployeeDto>({
     empId: "",
     firstName: "",
-    middleName: "",
     lastName: "",
     email: "",
-    bloodGroup: "O+",
-    gender: "MALE",
-    dob: "",
-    role: EmployeeRoleType.USER,
-    hireDate: "",
-    status: "ACTIVE",
+    role: EmployeeRoleType.EMPLOYEE,
     addresses: [
       {
         type: AddressType.HOME,
@@ -113,19 +108,15 @@ export const useCreateEmployee = () => {
         setIsLoading(true);
         setError(null);
 
-        console.log("Submitting Employee:", formData);
+        const response = await createEmployee(formData);
 
-        // Example API call
-        // await employeeApi.createEmployee(formData)
-
-        // simulate API
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
-        alert("Employee created successfully!");
+        alert(response.message);
 
         setIsLoading(false);
-      } catch (err: any) {
-        setError(err.message || "Failed to create employee");
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Failed to create employee";
+        setError(message);
         setIsLoading(false);
       }
     },

@@ -1,14 +1,5 @@
-import { useForm } from "@mantine/form"; // Only import useForm here
-import { zodResolver } from "mantine-form-zod-resolver"; // Import resolver from the new package
-import {
-  TextInput,
-  PasswordInput,
-  Button,
-  Paper,
-  Title,
-  Container,
-  Text,
-} from "@mantine/core";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useLogin } from "./useLogin";
 import { loginSchema } from "./types";
 import type { LoginDTO } from "./types";
@@ -16,16 +7,12 @@ import type { LoginDTO } from "./types";
 export const LoginForm = () => {
   const { mutate: login, isPending, error } = useLogin();
 
-  // 1. Pass the <LoginDTO> generic to useForm
-  // This tells TypeScript: "This form MUST match the LoginDTO shape"
   const form = useForm<LoginDTO>({
-    mode: "uncontrolled", // Better performance for login forms
-    initialValues: {
-      email: "",
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: "",
       password: "",
     },
-    // 2. Use the resolver from the new package
-    validate: zodResolver(loginSchema),
   });
 
   const handleSubmit = (values: LoginDTO) => {
@@ -33,44 +20,65 @@ export const LoginForm = () => {
   };
 
   return (
-    <Container size={420} my={40}>
-      <Title ta="center" className="font-sans">
-        Welcome back!
-      </Title>
-      <Text c="dimmed" size="sm" ta="center" mt={5}>
-        Sign in to manage employees and projects
-      </Text>
+    <div className="mx-auto max-w-md py-10">
+      <div className="space-y-3 text-center">
+        <h1 className="text-3xl font-semibold">Welcome back!</h1>
+        <p className="text-sm text-slate-500">
+          Sign in with your employee ID to access the workspace
+        </p>
+      </div>
 
-      <Paper withBorder shadow="md" p={30} mt={30} radius="md">
-        {/* Error Notification */}
+      <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
         {error && (
-          <Text c="red" size="sm" mb="md" ta="center" fw={500}>
-            Login failed. Please check your credentials.
-          </Text>
+          <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error.message || "Login failed. Please check your credentials."}
+          </div>
         )}
 
-        <form onSubmit={form.onSubmit(handleSubmit)}>
-          <TextInput
-            label="Email"
-            placeholder="admin@company.com"
-            required
-            key={form.key("email")} // specific to Mantine v7
-            {...form.getInputProps("email")}
-          />
-          <PasswordInput
-            label="Password"
-            placeholder="Your password"
-            required
-            mt="md"
-            key={form.key("password")} // specific to Mantine v7
-            {...form.getInputProps("password")}
-          />
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Employee ID
+            </label>
+            <input
+              type="text"
+              placeholder="SE282"
+              {...form.register("username")}
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white"
+            />
+            {form.formState.errors.username && (
+              <p className="mt-2 text-sm text-red-600">
+                {form.formState.errors.username.message}
+              </p>
+            )}
+          </div>
 
-          <Button fullWidth mt="xl" type="submit" loading={isPending}>
-            Sign in
-          </Button>
+          <div>
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Your password"
+              {...form.register("password")}
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white"
+            />
+            {form.formState.errors.password && (
+              <p className="mt-2 text-sm text-red-600">
+                {form.formState.errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+          >
+            {isPending ? "Signing in..." : "Sign in"}
+          </button>
         </form>
-      </Paper>
-    </Container>
+      </div>
+    </div>
   );
 };

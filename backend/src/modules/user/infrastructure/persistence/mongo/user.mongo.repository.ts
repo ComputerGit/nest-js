@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { UserRepository } from '../../../domain/repositories/user.repository';
 import { User, UserStatus } from '../../../domain/entities/user.entity';
 import { UserDocument } from './user.schema';
+import { UserMapper } from './user.mapper';
 
 // MongoDB implementation of the UserRepository interface
 // This handles all the transformation between domain entities and MongoDB documents
@@ -20,28 +21,9 @@ export class UserMongoRepository implements UserRepository {
   }
 
   async save(user: User): Promise<User> {
-    // Transform domain entity to MongoDB document
-    const userDoc = new this.userModel({
-      userId: user.id.getValue(),
-      username: user.username.getValue(),
-      password: user.password.getHash(),
-      employeeId: user.employeeId,
-      status: user.status,
-      lastLoginAt: user.lastLoginAt,
-    });
-
+    const userDoc = new this.userModel(UserMapper.toPersistence(user));
     const saved = await userDoc.save();
-
-    // Transform MongoDB document back to domain entity
-    return User.fromPersistence({
-      id: saved.userId,
-      username: saved.username,
-      hashedPassword: saved.password,
-      employeeId: saved.employeeId,
-      status: saved.status as UserStatus,
-      createdAt: saved.createdAt,
-      lastLoginAt: saved.lastLoginAt,
-    });
+    return UserMapper.toDomain(saved);
   }
 
   async findByUsername(username: string): Promise<User | null> {
@@ -51,15 +33,7 @@ export class UserMongoRepository implements UserRepository {
       return null;
     }
 
-    return User.fromPersistence({
-      id: userDoc.userId,
-      username: userDoc.username,
-      hashedPassword: userDoc.password,
-      employeeId: userDoc.employeeId,
-      status: userDoc.status as UserStatus,
-      createdAt: userDoc.createdAt,
-      lastLoginAt: userDoc.lastLoginAt,
-    });
+    return UserMapper.toDomain(userDoc);
   }
 
   async findByEmployeeId(employeeId: string): Promise<User | null> {
@@ -69,15 +43,7 @@ export class UserMongoRepository implements UserRepository {
       return null;
     }
 
-    return User.fromPersistence({
-      id: userDoc.userId,
-      username: userDoc.username,
-      hashedPassword: userDoc.password,
-      employeeId: userDoc.employeeId,
-      status: userDoc.status as UserStatus,
-      createdAt: userDoc.createdAt,
-      lastLoginAt: userDoc.lastLoginAt,
-    });
+    return UserMapper.toDomain(userDoc);
   }
 
   async existsByEmployeeId(employeeId: string): Promise<boolean> {

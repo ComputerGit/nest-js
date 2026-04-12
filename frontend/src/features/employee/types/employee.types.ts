@@ -1,8 +1,11 @@
 //frontend\src\features\employee\types\employee.types.ts
 export const EmployeeRoleType = {
   ADMIN: "ADMIN",
-  USER: "USER",
+  EMPLOYEE: "EMPLOYEE",
   MANAGER: "MANAGER",
+  IT: "IT",
+  HR: "HR",
+  PMO: "PMO",
 } as const;
 
 // This creates a type from the object values
@@ -25,11 +28,3 @@ export interface AddressDto {
   country: string;
 }
 
-// export interface CreateEmployeeDto {
-//   empId: string;
-//   firstName: string;
-//   lastName: string;
-//   email: string;
-//   role: EmployeeRoleType;
-//   addresses: AddressDto[];
-// }

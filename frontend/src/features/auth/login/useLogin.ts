@@ -1,25 +1,29 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation, useNavigate } from "react-router-dom";
 import { loginUser } from "./api";
 import type { LoginDTO } from "./types";
+import { AUTH_QUERY_KEY } from "../session/useCurrentUser";
+
+const getDefaultRoute = (role: string) =>
+  role.toUpperCase() === "ADMIN" ? "/admin" : "/workspace";
 
 export const useLogin = () => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { from?: { pathname?: string } } | null;
+
   return useMutation({
     mutationFn: (data: LoginDTO) => loginUser(data),
     onSuccess: (data) => {
-      // 1. Save Token
-      localStorage.setItem("accessToken", data.accessToken);
+      queryClient.setQueryData(AUTH_QUERY_KEY, data.user);
 
-      // 2. Save User Info (Optional: better to use a global store like Zustand/Context later)
-      localStorage.setItem("user", JSON.stringify(data.user));
-
-      console.log("Login Successful!", data.user.role);
-
-      // 3. Redirect based on Role (RBAC)
-      // We will handle navigation in the UI component
+      const destination =
+        state?.from?.pathname || getDefaultRoute(data.user.role);
+      navigate(destination, { replace: true });
     },
-    onError: (error: any) => {
+    onError: (error) => {
       console.error("Login Failed", error);
-      // You can trigger a toast notification here
     },
   });
 };

@@ -1,5 +1,5 @@
 // src/modules/quotes/application/services/quote.service.ts
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Quote } from '../../infrastructure/persistence/mongo/quote.schema';
@@ -11,6 +11,9 @@ import { ClientKafka } from '@nestjs/microservices';
 
 @Injectable()
 export class QuoteService implements OnModuleInit {
+  private readonly logger = new Logger(QuoteService.name);
+  private kafkaReady = false;
+
   // 🔒 Secure Backend Pricing Configuration
   private readonly PRICING = {
     baseBhk: {
@@ -42,7 +45,15 @@ export class QuoteService implements OnModuleInit {
 
   async onModuleInit() {
     this.kafkaClient.subscribeToResponseOf('quote.created');
-    await this.kafkaClient.connect();
+
+    try {
+      await this.kafkaClient.connect();
+      this.kafkaReady = true;
+    } catch (error) {
+      this.logger.warn(
+        'Kafka unavailable. Quote events will be skipped until it becomes reachable.',
+      );
+    }
   }
 
   // 🧠 The Calculation Engine
@@ -77,12 +88,14 @@ export class QuoteService implements OnModuleInit {
       // 🟢 4. SUCCESS METRIC: Increment the counter!
       this.quotesCreatedCounter.inc({ status: 'success' });
 
-      this.kafkaClient.emit('quote.created', {
-        quoteId: savedQuote._id,
-        bhkType: dto.bhkType,
-        estimatedPrice: calculatedPrice,
-        timestamp: new Date().toISOString(),
-      });
+      if (this.kafkaReady) {
+        this.kafkaClient.emit('quote.created', {
+          quoteId: savedQuote._id,
+          bhkType: dto.bhkType,
+          estimatedPrice: calculatedPrice,
+          timestamp: new Date().toISOString(),
+        });
+      }
 
       // 5. Respond to the Frontend with the final number
       return {

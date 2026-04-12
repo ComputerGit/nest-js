@@ -20,6 +20,9 @@ import { makeCounterProvider } from '@willsoto/nestjs-prometheus'; // <-- ADD TH
           client: {
             clientId: 'jc-interiors-quotes',
             brokers: ['localhost:9092'], // This assumes Kafka is running locally
+            retry: {
+              retries: 1,
+            },
           },
           consumer: {
             groupId: 'quote-consumer-group',

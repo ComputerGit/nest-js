@@ -5,7 +5,7 @@ import { EmployeeModule } from './modules/employee/employee.module';
 import { HealthModule } from './health/health.module';
 import { TerminusModule } from '@nestjs/terminus';
 import { GracefulShutdownService } from './infrastructure/lifecycle/graceful-shutdown.service';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard';
 import { CacheModule } from './infrastructure/cache/cache.module';
@@ -53,8 +53,8 @@ import { MediaModule } from './modules/media/media.module';
     CacheModule,
     HealthModule,
     MediaModule,
-    // EmployeeModule,
-    // QuotesModule,
+    EmployeeModule,
+    QuotesModule,
     PrometheusModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,

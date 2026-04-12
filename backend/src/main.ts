@@ -38,6 +38,12 @@ async function bootstrap() {
     console.log('✅ Redis is ready');
   });
 
+  redisClient.on('end', () => console.log('⚠️ Redis connection closed'));
+
+  redisClient.on('reconnecting', (delay) =>
+    console.log(`🔄 Redis reconnecting in ${delay}ms`),
+  );
+
   app.use(createSession(redisClient));
 
   app.use(

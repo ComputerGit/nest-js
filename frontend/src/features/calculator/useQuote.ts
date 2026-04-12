@@ -4,11 +4,7 @@ import httpClient from "../../infrastructure/http/client";
 import type { QuoteRequest, QuoteResponse } from "./types";
 
 const sendQuoteRequest = async (data: QuoteRequest): Promise<QuoteResponse> => {
-  const response = await httpClient.post<QuoteResponse>(
-    "/quotes/request",
-    data,
-  );
-  return response.data;
+  return httpClient.post("/quotes/request", data) as Promise<QuoteResponse>;
 };
 
 export const useQuote = () => {

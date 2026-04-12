@@ -1,14 +1,28 @@
-import { Paper, Title } from "@mantine/core";
+import { Navigate, useLocation } from "react-router-dom";
+import { LoginForm } from "../../features/auth/login/LoginForm";
+import { useCurrentUser } from "../../features/auth/session/useCurrentUser";
+import { PageLoader } from "../../shared/ui/PageLoader";
 
-// ❌ REMOVE: export default function LoginPage...
-// ✅ ADD: export const
 export const LoginPage = () => {
+  const { isAuthenticated, isLoading, user } = useCurrentUser();
+  const location = useLocation();
+  const state = location.state as { from?: { pathname?: string } } | null;
+
+  if (isLoading) {
+    return <PageLoader />;
+  }
+
+  if (isAuthenticated) {
+    const destination =
+      state?.from?.pathname ||
+      (user?.role?.toUpperCase() === "ADMIN" ? "/admin" : "/workspace");
+
+    return <Navigate to={destination} replace />;
+  }
+
   return (
-    <Paper radius="md" p="xl" withBorder>
-      <Title order={2} ta="center" mt="md" mb={50}>
-        Welcome back to Skyde!
-      </Title>
-      {/* ... rest of your login form ... */}
-    </Paper>
+    <div className="min-h-screen bg-slate-100 px-4 py-16">
+      <LoginForm />
+    </div>
   );
 };

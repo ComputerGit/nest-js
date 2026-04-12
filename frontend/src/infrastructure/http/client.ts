@@ -4,6 +4,11 @@ import type { AxiosRequestConfig } from "axios";
 import type { AxiosResponse } from "axios";
 import { API_BASE_URL } from "../config/env";
 
+export type ApiError = Error & {
+  status?: number;
+  details?: unknown;
+};
+
 // 1. Base Configuration
 const config: AxiosRequestConfig = {
   baseURL: API_BASE_URL || "http://localhost:3000/api/v1",
@@ -17,38 +22,29 @@ const config: AxiosRequestConfig = {
 // 2. Create Instance
 const apiClient: AxiosInstance = axios.create(config);
 
-// 3. Interceptors (Middleware for your frontend)
+const getErrorMessage = (message: unknown) => {
+  if (typeof message === "string") {
+    return message;
+  }
 
-// Request Interceptor: Attaches Token
-apiClient.interceptors.request.use(
-  (config) => {
-    // We will assume the token is stored in localStorage for now
-    // Later we can move this to a secure cookie or memory
-    const token = localStorage.getItem("accessToken");
+  if (Array.isArray(message)) {
+    return message.join(", ");
+  }
 
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error),
-);
+  return "Something went wrong";
+};
 
-// Response Interceptor: Handles Global Errors (like 401 Unauthorized)
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => response.data, // Return data directly
   (error) => {
-    const status = error.response ? error.response.status : null;
+    const apiError = new Error(
+      getErrorMessage(error.response?.data?.message),
+    ) as ApiError;
 
-    if (status === 401) {
-      // Token expired or invalid - Redirect to login
-      console.warn("Unauthorized access - redirecting to login");
-      // window.location.href = '/auth/login'; // Uncomment when routes are ready
-    }
+    apiError.status = error.response?.status;
+    apiError.details = error.response?.data;
 
-    // Extract the specific error message from your NestJS Exception Filter
-    const message = error.response?.data?.message || "Something went wrong";
-    return Promise.reject(new Error(message));
+    return Promise.reject(apiError);
   },
 );
 

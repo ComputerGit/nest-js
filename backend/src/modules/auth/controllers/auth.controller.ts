@@ -1,4 +1,11 @@
-import { Controller, Post, Body, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Req,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from '../application/services/auth.service';
 import { LoginDto } from '../application/dto/login.dto';
@@ -50,15 +57,33 @@ export class AuthController {
     };
   }
 
+  @Public()
+  @Get('me')
+  getCurrentUser(@Req() req: Request) {
+    if (!req.session?.user) {
+      throw new UnauthorizedException('Authentication required');
+    }
+
+    return {
+      user: req.session.user,
+    };
+  }
+
   // POST /auth/logout
   // Destroy the session to log the user out
+  @Public()
   @Post('logout')
   async logout(@Req() req: Request) {
+    if (!req.session) {
+      return { message: 'Logout successful' };
+    }
+
     return new Promise((resolve, reject) => {
       req.session.destroy((err) => {
         if (err) {
           reject({ message: 'Logout failed' });
         } else {
+          req.res?.clearCookie('connect.sid');
           resolve({ message: 'Logout successful' });
         }
       });
