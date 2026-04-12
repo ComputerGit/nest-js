@@ -46,17 +46,24 @@ async function bootstrap() {
 
   app.use(createSession(redisClient));
 
+  //Instead of disabling CSP(Content Security Policy) completely, production should have a well-defined CSP policy. For development, we can disable it to avoid issues with inline scripts and styles.
   app.use(
+    // helmet used for security headers to prevent clickjacking, XSS , mime sniffing, etc. In production, we should configure it properly instead of disabling CSP.
     helmet({
       contentSecurityPolicy: false,
     }),
   );
 
+  // Graceful shutdown hooks for Redis
   app.enableShutdownHooks();
 
+  //httpAdapterHost is needed for the GlobalExceptionFilter to access the underlying HTTP server and send proper responses
   const httpAdapterHost = app.get(HttpAdapterHost);
+
+  // Global exception filter to catch all unhandled exceptions and return consistent error responses
   app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
 
+  // Global validation pipe to automatically validate incoming requests based on DTOs and return 400 Bad Request for invalid data
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -66,7 +73,9 @@ async function bootstrap() {
     }),
   );
 
+  // Start the server on the specified port, defaulting to 3000 if not set in environment variables
   const port = parseInt(process.env.PORT || '3000', 10);
+  // Listen on all network interfaces
   await app.listen(port, '0.0.0.0');
   console.log(`🚀 Application is running on: http://localhost:${port}`);
 }

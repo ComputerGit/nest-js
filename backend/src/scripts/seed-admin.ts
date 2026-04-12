@@ -5,7 +5,10 @@ import { UserSchema } from '../modules/user/infrastructure/persistence/mongo/use
 import { Employee } from '../modules/employee/domain/entities/employee.entity';
 import { EmployeeId } from '../modules/employee/domain/value-objects/employee-id.vo';
 import { EmployeeRole } from '../modules/employee/domain/value-objects/employee-role.vo';
-import { Address, AddressType } from '../modules/employee/domain/value-objects/address.vo';
+import {
+  Address,
+  AddressType,
+} from '../modules/employee/domain/value-objects/address.vo';
 import { Name } from '../modules/employee/domain/value-objects/name.vo';
 import { EmployeeMapper } from '../modules/employee/infrastructure/mappers/employee.mapper';
 import { User } from '../modules/user/domain/entities/user.entity';
@@ -102,8 +105,7 @@ async function seedAdmin() {
    * This avoids model re-registration problems when ts-node reloads files.
    */
   const EmployeeModel =
-    mongoose.models.Employee ||
-    model('Employee', EmployeeSchema, 'employees');
+    mongoose.models.Employee || model('Employee', EmployeeSchema, 'employees');
   const UserModel =
     mongoose.models.UserDocument || model('UserDocument', UserSchema);
 
@@ -161,30 +163,33 @@ async function seedAdmin() {
    * so the employee record is the foundation.
    */
   if (!existingEmployeeById) {
-    const adminEmployee = Employee.create(EmployeeId.create(env.SEED_ADMIN_EMP_ID), {
-      name: Name.create(env.SEED_ADMIN_FIRST_NAME, env.SEED_ADMIN_LAST_NAME),
-      email: env.SEED_ADMIN_EMAIL,
-      role: EmployeeRole.create('ADMIN'),
-      addresses: [
-        Address.create({
-          type: AddressType.CURRENT,
-          street: env.SEED_ADMIN_STREET,
-          city: env.SEED_ADMIN_CITY,
-          state: env.SEED_ADMIN_STATE,
-          postalCode: env.SEED_ADMIN_POSTAL_CODE,
-          country: env.SEED_ADMIN_COUNTRY,
-        }),
-        Address.create({
-          type: AddressType.PERMANENT,
-          street: env.SEED_ADMIN_STREET,
-          city: env.SEED_ADMIN_CITY,
-          state: env.SEED_ADMIN_STATE,
-          postalCode: env.SEED_ADMIN_POSTAL_CODE,
-          country: env.SEED_ADMIN_COUNTRY,
-        }),
-      ],
-      managerId: null,
-    });
+    const adminEmployee = Employee.create(
+      EmployeeId.create(env.SEED_ADMIN_EMP_ID),
+      {
+        name: Name.create(env.SEED_ADMIN_FIRST_NAME, env.SEED_ADMIN_LAST_NAME),
+        email: env.SEED_ADMIN_EMAIL,
+        role: EmployeeRole.create('ADMIN'),
+        addresses: [
+          Address.create({
+            type: AddressType.CURRENT,
+            street: env.SEED_ADMIN_STREET,
+            city: env.SEED_ADMIN_CITY,
+            state: env.SEED_ADMIN_STATE,
+            postalCode: env.SEED_ADMIN_POSTAL_CODE,
+            country: env.SEED_ADMIN_COUNTRY,
+          }),
+          Address.create({
+            type: AddressType.PERMANENT,
+            street: env.SEED_ADMIN_STREET,
+            city: env.SEED_ADMIN_CITY,
+            state: env.SEED_ADMIN_STATE,
+            postalCode: env.SEED_ADMIN_POSTAL_CODE,
+            country: env.SEED_ADMIN_COUNTRY,
+          }),
+        ],
+        managerId: null,
+      },
+    );
 
     await EmployeeModel.create(EmployeeMapper.toPersistence(adminEmployee));
     console.log(`Created admin employee ${env.SEED_ADMIN_EMP_ID}`);
@@ -215,7 +220,9 @@ async function seedAdmin() {
 
     console.log(`Created admin login for ${env.SEED_ADMIN_EMP_ID}`);
   } else {
-    console.log(`User ${env.SEED_ADMIN_EMP_ID} already exists, skipping login seed`);
+    console.log(
+      `User ${env.SEED_ADMIN_EMP_ID} already exists, skipping login seed`,
+    );
   }
 }
 

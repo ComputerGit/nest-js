@@ -4,37 +4,27 @@ import Redis from 'ioredis';
 
 @Injectable()
 export class RedisService {
-  // 📝 NestJS logger for structured logging
-
   private readonly logger = new Logger(RedisService.name);
 
-  // 🧠 Singleton Redis client instance
+  // Singleton Redis client instance
   private client!: Redis;
 
   constructor(private config: ConfigService) {}
 
-  /**
-   * 🚀 Creates or returns a single Redis client (Singleton Pattern)
-   * This prevents multiple Redis connections from being created.
+  /*
+   * Creates or returns a single Redis client (Singleton Pattern)
    */
   createClient(): Redis {
-    // 🔁 If client already exists, reuse it
+    // If client already exists, reuse it
     if (this.client) {
       this.logger.log('♻️ Reusing existing Redis connection');
       return this.client;
     }
 
-    // 📦 Read Redis URL from environment variables
+    // Read Redis URL from environment variables
     const redisUrl = this.config.get<string>('REDIS_URL');
 
-    /**
-     * 🌐 PRODUCTION MODE
-     * Usually uses managed Redis services like:
-     * - Upstash
-     * - Redis Cloud
-     * - AWS ElastiCache
-     * - GCP Memorystore
-     */
+    // PRODUCTION MODE
     if (redisUrl) {
       this.logger.log('🚀 Connecting to Production Redis');
 
@@ -45,11 +35,8 @@ export class RedisService {
 
       return this.client;
     }
+    //DEVELOPMENT MODE
 
-    /**
-     * 🐳 DEVELOPMENT MODE
-     * Connects to local Redis (often running in Docker)
-     */
     this.logger.log('🐳 Connecting to Local Redis (Docker/Localhost)');
 
     this.client = new Redis({
