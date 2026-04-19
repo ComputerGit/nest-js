@@ -1,12 +1,12 @@
-//frontend\src\app\router\AppRouter.tsx
+// frontend\src\app\router\AppRouter.tsx
 
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { PageLoader } from "../../shared/ui/PageLoader";
 import { ProtectedRoute } from "../guards/ProtectedRoute";
 import { CalculatorLayout } from "../../features/calculator/CalculatorLayout";
+import DashboardLayout from "../../shared/layouts/DashboardLayout";
 
-// --- LAZY IMPORTS ---
 const MainLayout = lazy(() =>
   import("../../shared/layouts/MainLayout").then((m) => ({
     default: m.MainLayout,
@@ -21,20 +21,19 @@ const LoginPage = lazy(() =>
   import("../../pages/auth/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
 
-// --- ADMIN & EMPLOYEE PAGES ---
 const AdminDashboard = lazy(() =>
   import("../../pages/admin/AdminDashboard").then((m) => ({
     default: m.AdminDashboard,
   })),
 );
 
-const CreateEmployeePage = lazy(() =>
-  import("../../pages/employee/CreateEmployeePage").then((m) => ({
-    default: m.default, // Assuming you used 'export default' in this specific file
-  })),
+// ✅ ADD THIS — Boards page lazy import
+const BoardPage = lazy(() => import("../../pages/admin/BoardPage"));
+
+const CreateEmployeePage = lazy(
+  () => import("../../pages/employee/CreateEmployeePage"),
 );
 
-// --- PUBLIC FEATURES ---
 const FullHomeCalculator = lazy(() =>
   import("../../features/calculator/FullHomeCalculator").then((m) => ({
     default: m.FullHomeCalculator,
@@ -58,10 +57,9 @@ export const AppRouter = () => {
     <BrowserRouter>
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          {/* ================= PUBLIC ZONE (JC Interiors Site) ================= */}
+          {/* ================= PUBLIC ZONE ================= */}
           <Route path="/" element={<HomePage />} />
 
-          {/* ✅ ADDED: The new Calculator is now accessible to public users */}
           <Route path="/calculator" element={<CalculatorLayout />}>
             <Route path="full-home" element={<FullHomeCalculator />} />
             <Route path="kitchen" element={<KitchenCalculator />} />
@@ -71,23 +69,21 @@ export const AppRouter = () => {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/unauthorized" element={<div>Access Denied</div>} />
 
-          {/* ================= PRIVATE ZONE (Admin Panel) ================= */}
+          {/* ================= PRIVATE ZONE ================= */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
               <Route path="/profile" element={<div>My Profile</div>} />
 
-              {/* 3. STRICT ADMIN ZONE (Must be 'ADMIN') */}
+              {/* ADMIN ONLY */}
               <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
                 <Route path="/admin" element={<AdminDashboard />} />
-
-                {/* 🚨 FIXED: Moved employee registration INSIDE the admin check */}
                 <Route
                   path="/admin/register-employee"
                   element={<CreateEmployeePage />}
                 />
               </Route>
 
-              {/* 4. SHARED WORKSPACE ZONE (Employees & Admins) */}
+              {/* EMPLOYEE + ADMIN */}
               <Route
                 element={
                   <ProtectedRoute allowedRoles={["EMPLOYEE", "ADMIN"]} />
@@ -96,9 +92,16 @@ export const AppRouter = () => {
                 <Route path="/workspace" element={<div>My Workspace</div>} />
               </Route>
             </Route>
+
+            {/* ✅ Boards route (uses DashboardLayout, so it sits outside MainLayout) */}
+            <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+              <Route element={<DashboardLayout />}>
+                <Route path="/admin/boards" element={<BoardPage />} />
+              </Route>
+            </Route>
           </Route>
 
-          {/* ================= FALLBACK ================= */}
+          {/* FALLBACK */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

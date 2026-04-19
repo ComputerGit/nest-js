@@ -61,7 +61,7 @@ async function bootstrap() {
   const httpAdapterHost = app.get(HttpAdapterHost);
 
   // Global exception filter to catch all unhandled exceptions and return consistent error responses
-  app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
+  // app.useGlobalFilters(new GlobalExceptionFilter(httpAdapterHost));
 
   // Global validation pipe to automatically validate incoming requests based on DTOs and return 400 Bad Request for invalid data
   app.useGlobalPipes(

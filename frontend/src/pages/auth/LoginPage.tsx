@@ -14,8 +14,11 @@ export const LoginPage = () => {
 
   if (isAuthenticated) {
     const destination =
-      state?.from?.pathname ||
-      (user?.role?.toUpperCase() === "ADMIN" ? "/admin" : "/workspace");
+      state?.from?.pathname && state.from.pathname !== "/admin"
+        ? state.from.pathname
+        : user?.role?.toUpperCase() === "ADMIN"
+          ? "/admin/boards"
+          : "/workspace";
 
     return <Navigate to={destination} replace />;
   }

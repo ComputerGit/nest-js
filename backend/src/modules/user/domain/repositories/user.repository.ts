@@ -8,4 +8,5 @@ export interface UserRepository {
   findByEmployeeId(employeeId: string): Promise<User | null>;
   existsByEmployeeId(employeeId: string): Promise<boolean>;
   deleteByUserId(employeeId: string): Promise<boolean>;
+  updateLastLogin(userId: string, lastLogin: Date): Promise<void>;
 }

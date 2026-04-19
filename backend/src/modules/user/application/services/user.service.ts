@@ -65,9 +65,10 @@ export class UserService {
     return await this.userRepository.findByUsername(username);
   }
 
-  async updateLastLogin(user: User): Promise<User> {
+  async updateLastLogin(user: User): Promise<void> {
     const updatedUser = user.updateLastLogin();
-    return await this.userRepository.save(updatedUser);
+
+    await this.userRepository.updateLastLogin(user.id.getValue(), new Date());
   }
 
   async getEmployeeForUser(employeeId: string) {

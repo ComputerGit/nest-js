@@ -1,5 +1,10 @@
-/* Tailwind base styles */
+/* frontend\src\index.css */
+
+/* ✅ ALL @imports MUST be first */
 @import "tailwindcss";
+
+/* Tell Tailwind v4 to scan these files */
+@source "../src/**/*.{ts,tsx}";
 
 .logo-glow {
   background: linear-gradient(90deg, #1f2937, #6b7280, #1f2937);
@@ -38,7 +43,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: #ffffff;
-  color: #111827; /* neutral text */
+  color: #111827;
 }
 
 /* Links */
@@ -106,4 +111,19 @@ html {
 
 .footer-link:hover::after {
   width: 100%;
+}
+
+/* ── Kanban Board additions ── */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: transparent;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

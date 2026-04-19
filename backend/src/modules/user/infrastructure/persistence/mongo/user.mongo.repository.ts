@@ -50,4 +50,8 @@ export class UserMongoRepository implements UserRepository {
     const count = await this.userModel.countDocuments({ employeeId }).exec();
     return count > 0;
   }
+
+  async updateLastLogin(userId: string, lastLogin: Date): Promise<void> {
+    await this.userModel.updateOne({ userId }, { $set: { lastLogin } });
+  }
 }

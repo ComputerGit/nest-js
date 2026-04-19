@@ -1,3 +1,5 @@
+// src/modules/auth/application/services/auth.service.ts
+
 import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
 import { UserService } from 'src/modules/user/application/services/user.service';
 import type { IEmployeeRepository } from 'src/modules/employee/domain/repositories/employee.repository.interface';

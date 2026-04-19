@@ -13,7 +13,7 @@ export const AppQueryProvider = ({ children }: { children: ReactNode }) => {
             staleTime: 60 * 1000,
             // Don't refetch automatically when switching windows (optional, good for dev)
             refetchOnWindowFocus: false,
-            retry: 1,
+            retry: 1, // make it 3 times in production
           },
         },
       }),
