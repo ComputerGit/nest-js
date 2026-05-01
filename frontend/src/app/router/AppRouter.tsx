@@ -30,6 +30,8 @@ const AdminDashboard = lazy(() =>
 // ✅ ADD THIS — Boards page lazy import
 const BoardPage = lazy(() => import("../../pages/admin/BoardPage"));
 
+const UploadsPage = lazy(() => import("../../pages/admin/board/UploadsPage"));
+
 const CreateEmployeePage = lazy(
   () => import("../../pages/employee/CreateEmployeePage"),
 );
@@ -97,6 +99,7 @@ export const AppRouter = () => {
             <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
               <Route element={<DashboardLayout />}>
                 <Route path="/admin/boards" element={<BoardPage />} />
+                <Route path="/admin/uploads" element={<UploadsPage />} />
               </Route>
             </Route>
           </Route>

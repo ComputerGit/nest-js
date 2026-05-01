@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom"; // ✅ Added router hooks
 import {
   LayoutDashboard,
   Trello,
@@ -8,28 +10,25 @@ import {
   LogOut,
 } from "lucide-react";
 import { useLogout } from "../../features/auth/session/useLogout";
-import { useState } from "react";
-
-const NAV_ITEMS = [
-  { icon: LayoutDashboard, label: "Dashboard" },
-  {
-    icon: Trello,
-    label: "Uploads",
-    onclick: () => {
-      // You can add any specific logic for the Boards button here
-      console.log("Boards button clicked");
-    },
-  },
-  { icon: BarChart2, label: "Analytics" },
-  { icon: Mail, label: "Messages" },
-  { icon: Calendar, label: "Calendar" },
-  { icon: Settings, label: "Settings" },
-];
 
 export default function Sidebar() {
-  const [active, setActive] = useState(1);
-
   const { mutate: logout, isPending } = useLogout();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const NAV_ITEMS = [
+    { icon: LayoutDashboard, label: "Dashboard", to: "/admin/boards" },
+    { icon: Trello, label: "Uploads", to: "/admin/uploads" },
+    { icon: BarChart2, label: "Boards" },
+    { icon: Mail, label: "Messages" },
+    { icon: Calendar, label: "Calendar" },
+    { icon: Settings, label: "Settings" },
+  ];
+
+  const activeIndex = NAV_ITEMS.findIndex(
+    (item) => item.to === location.pathname,
+  );
+  const [active, setActive] = useState(activeIndex !== -1 ? activeIndex : 0);
 
   const handleLogout = () => {
     logout();
@@ -48,7 +47,12 @@ export default function Sidebar() {
             return (
               <button
                 key={i}
-                onClick={() => setActive(i)}
+                onClick={() => {
+                  setActive(i);
+                  if (item.to) {
+                    navigate(item.to);
+                  }
+                }}
                 title={item.label}
                 className={`relative w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 ${
                   isActive

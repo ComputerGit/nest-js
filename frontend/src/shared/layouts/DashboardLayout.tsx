@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "../ui/Sidebar";
+import Sidebar from "../../widgets/uploads-shell/Sidebar";
 import Header from "../ui/Header";
 // 1. Import your provider
 import { BoardProvider } from "../../app/providers/BoardProvider";
