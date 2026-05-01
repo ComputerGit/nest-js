@@ -4,7 +4,6 @@ import { UserService } from '../application/services/user.service';
 import { ActivateUserDto } from '../application/dto/activate-user.dto';
 import { Public, Roles } from 'src/common/decorators/roles.decorator';
 import { DeleteUserService } from '../application/services/delete-user.service';
-import { Employee } from 'src/modules/employee/domain/entities/employee.entity';
 
 // The UserController handles user-related HTTP endpoints
 @Controller('user')
@@ -34,10 +33,10 @@ export class UserController {
       employeeId: user.employeeId,
       // FIX: Use getProps() to safely access the encapsulated role
       role: employee ? employee.getProps().role.getValue() : 'EMPLOYEE',
+      name: employee
+        ? `${employee.getProps().name.firstName} ${employee.getProps().name.lastName}`
+        : 'Unknown',
     };
-
-    console.log('🔍 Session after setting user:', req.session);
-    console.log('🔍 Session ID:', req.sessionID);
 
     // Manually save the session to Redis
     await new Promise((resolve, reject) => {

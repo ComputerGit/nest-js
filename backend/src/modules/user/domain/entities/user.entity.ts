@@ -1,3 +1,5 @@
+// src/modules/user/domain/entities/user.entity.ts
+
 import { UserId } from '../../value-objects/user-id.vo';
 import { Username } from '../../value-objects/username.vo';
 import { Password } from '../../value-objects/password.vo';

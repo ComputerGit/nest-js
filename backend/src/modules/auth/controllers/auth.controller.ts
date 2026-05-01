@@ -30,10 +30,8 @@ export class AuthController {
       userId: user.userId,
       employeeId: user.employeeId,
       role: user.role,
+      name: user.name,
     };
-
-    console.log('🔍 Session after login:', req.session);
-    console.log('🔍 Session ID:', req.sessionID);
 
     await new Promise((resolve, reject) => {
       req.session.save((err) => {
@@ -53,6 +51,7 @@ export class AuthController {
         userId: user.userId,
         employeeId: user.employeeId,
         role: user.role,
+        name: user.name, // Include the employee's name in the response
       },
     };
   }

@@ -1,19 +1,11 @@
 // src/modules/auth/application/services/auth.service.ts
 
-import { Injectable, UnauthorizedException, Inject } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from 'src/modules/user/application/services/user.service';
-import type { IEmployeeRepository } from 'src/modules/employee/domain/repositories/employee.repository.interface';
-import { EMPLOYEE_REPOSITORY } from 'src/modules/employee/domain/repositories/employee.repository.interface';
-import { EmployeeId } from 'src/modules/employee/domain/value-objects/employee-id.vo';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly userService: UserService,
-
-    @Inject(EMPLOYEE_REPOSITORY)
-    private readonly employeeRepository: IEmployeeRepository,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   async validateUser(
     username: string,
@@ -22,6 +14,7 @@ export class AuthService {
     userId: string;
     employeeId: string;
     role: string;
+    name: string;
   }> {
     // Step 1: Find the user by their username
     const user = await this.userService.findByUsername(username);
@@ -47,27 +40,18 @@ export class AuthService {
     // Step 4: Update the last login timestamp
     await this.userService.updateLastLogin(user);
 
-    // ==========================================
-    // THE FIX: Step 5 (Clean Architecture Way)
-    // ==========================================
-
-    // 5a. Convert the string into our strict Domain Value Object
-    const empIdVo = EmployeeId.create(user.employeeId);
-
-    // 5b. Ask the database for ONLY this specific employee
-    const employee = await this.employeeRepository.findById(empIdVo);
+    // Step 5: Delegate employee fetch to UserService — no direct repo access
+    const employee = await this.userService.getEmployeeForUser(user.employeeId);
 
     if (!employee) {
       throw new UnauthorizedException('Employee data not found');
     }
 
-    // Return the data that will be stored in the session
     return {
-      userId: user.id.getValue(), // Assuming your User ID VO uses getValue()
+      userId: user.id.getValue(),
       employeeId: user.employeeId,
-
-      // We use getProps() because we made the domain properties strictly encapsulated!
       role: employee.getProps().role.getValue(),
+      name: `${employee.getProps().name.firstName} ${employee.getProps().name.lastName}`,
     };
   }
 }
