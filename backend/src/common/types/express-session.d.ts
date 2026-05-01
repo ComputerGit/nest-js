@@ -9,6 +9,7 @@ declare module 'express-session' {
       userId: string; // The user's unique ID from the user collection
       employeeId: string; // The employee ID this user is linked to
       role: string; // The user's role (IT, HR, MANAGER, etc.)
+      name: string; // The employee's full name (for convenience)
     };
   }
 }

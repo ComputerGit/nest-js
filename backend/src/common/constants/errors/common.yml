@@ -1,0 +1,7 @@
+Common:
+  UNKNOWN_ERROR:
+    code: 'COMMON_001'
+    message: 'An unexpected error occurred.'
+  VALIDATION_ERROR:
+    code: 'COMMON_002'
+    message: 'Input validation failed.'

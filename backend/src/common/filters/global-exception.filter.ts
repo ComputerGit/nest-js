@@ -1,4 +1,3 @@
-import { GqlContextType } from '@nestjs/graphql';
 import {
   ExceptionFilter,
   Catch,
@@ -7,6 +6,9 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
+import { GqlArgumentsHost, GqlContextType } from '@nestjs/graphql';
+import { BaseException } from '../exceptions/base.exception';
+import { TRACE_REQUEST_KEY } from 'src/shared/trace/trace.constants';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -15,28 +17,68 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const { httpAdapter } = this.httpAdapterHost;
 
-    // 🚀 Update this line to use the generic:
+    // 1️⃣ GraphQL Protection (Keep your existing logic)
+    // 1️⃣ GraphQL Handshake
     if (host.getType<GqlContextType>() === 'graphql') {
-      // Let Apollo Server handle its own error formatting
+      const gqlHost = GqlArgumentsHost.create(host); // ✅ correct
+      const ctx = gqlHost.getContext();
+      const req = ctx.req; // ✅ this is the real Express request with traceId
+
+      const traceId = req?.[TRACE_REQUEST_KEY];
+
+      if (exception instanceof Error) {
+        (exception as any).traceId = traceId;
+
+        if (exception instanceof BaseException) {
+          (exception as any).code = exception.errorCode;
+        }
+      }
+
       throw exception;
     }
     const ctx = host.switchToHttp();
+    const request = ctx.getRequest();
     const response = ctx.getResponse();
 
-    const httpStatus =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+    // 2️⃣ Default Fallback (Unknown errors)
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
+    let message: string | object = 'Something went wrong';
+    let errorCode = 'COMMON_001';
 
-    const message =
-      exception instanceof HttpException
-        ? exception.getResponse()
-        : 'Internal server error';
+    // 3️⃣ Handle our custom Architecture Exceptions (Domain, App, Infra)
+    if (exception instanceof BaseException) {
+      status = exception.getStatus();
+      message = exception.message;
+      errorCode = exception.errorCode;
+    }
+    // 4️⃣ Handle built-in NestJS HttpExceptions (e.g., ValidationPipe 400s)
+    else if (exception instanceof HttpException) {
+      status = exception.getStatus();
+      const responseBody: any = exception.getResponse();
 
-    httpAdapter.reply(response, {
-      statusCode: httpStatus,
+      // Extract array of messages if it's a validation error, otherwise use string
+      message =
+        typeof responseBody === 'object' && responseBody.message
+          ? responseBody.message
+          : exception.message;
+
+      errorCode = 'COMMON_002'; // Generic Validation/HTTP error code
+    }
+
+    // 5️⃣ Placeholder for TraceId (Phase 5 setup)
+    const traceId = request[TRACE_REQUEST_KEY] || 'temp-trace-id-1234';
+
+    // 6️⃣ Construct your exact JSON Contract
+    const errorResponse = {
       message,
+      errorCode,
+      statusCode: status,
+      traceId, // This now matches your logs!
       timestamp: new Date().toISOString(),
-    });
+      path: request.url,
+    };
+
+    // 7️⃣ Send via HttpAdapter (Framework Agnostic)
+    httpAdapter.reply(response, errorResponse, status);
   }
 }
