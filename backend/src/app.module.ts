@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EmployeeModule } from './modules/employee/employee.module';
@@ -6,10 +6,14 @@ import { HealthModule } from './health/health.module';
 import { TerminusModule } from '@nestjs/terminus';
 import { GracefulShutdownService } from './infrastructure/lifecycle/graceful-shutdown.service';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { APP_GUARD, APP_INTERCEPTOR, Reflector } from '@nestjs/core';
+import {
+  APP_FILTER,
+  APP_GUARD,
+  APP_INTERCEPTOR,
+  Reflector,
+} from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard';
 import { CacheModule } from './infrastructure/cache/cache.module';
-// import { UserModule } from './modules/user/user.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { QuotesModule } from './modules/quotes/quotes.module';
 import { PrometheusModule } from './infrastructure/monitoring/prometheus.module';
@@ -19,19 +23,28 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'path';
 import { GqlThrottlerGuard } from './common/guards/gql-throttler.guard';
-import { MediaModule } from './modules/media/media.module';
+import { LoggerModule } from 'nestjs-pino';
+import { TraceMiddleware } from './common/middleware/trace.middleware';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { UploadsModule } from './modules/uploads/module/uploads.module'; // ✅ import the UploadsModule
 
 @Module({
   imports: [
-    // 🌍 Global config
     ConfigModule.forRoot({ isGlobal: true }),
 
-    // 🧠 MongoDB connection (Async & Safe for Serverless)
+    LoggerModule.forRoot({
+      pinoHttp: {
+        transport:
+          process.env.NODE_ENV !== 'production'
+            ? { target: 'pino-pretty', options: { colorize: true } }
+            : undefined,
+      },
+    }),
+
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         uri: configService.get<string>('MONGO_URI'),
-        // Serverless best practices to prevent connection hanging
         maxPoolSize: 10,
         maxIdleTimeMS: 60000,
         serverSelectionTimeoutMS: 5000,
@@ -39,40 +52,62 @@ import { MediaModule } from './modules/media/media.module';
       inject: [ConfigService],
     }),
 
-    // 🚦 Rate limiting
     ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          ttl: 60,
-          limit: 100,
-        },
-      ],
+      throttlers: [{ ttl: 60, limit: 100 }],
     }),
-    // 📦 Feature modules
+
     TerminusModule,
     CacheModule,
     HealthModule,
-    MediaModule,
+    UploadsModule, // ✅ added
     EmployeeModule,
     QuotesModule,
     PrometheusModule,
+
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'src/schema.gql'), // Auto-generates the schema here
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
-      playground: true, // Enables the interactive UI in your browser
-      path: '/graphql', // The endpoint for your GraphQL API
+      playground: {
+        settings: { 'schema.polling.enable': false },
+      },
+      path: '/graphql',
       context: ({ req, res }) => ({ req, res }),
+      formatError: (formattedError: any, error: any) => {
+        const originalError = error?.originalError || error;
+        return {
+          message: formattedError.message,
+          path: formattedError.path,
+          extensions: {
+            code:
+              originalError?.errorCode ||
+              originalError?.code ||
+              formattedError.extensions?.code ||
+              'INTERNAL_SERVER_ERROR',
+            type: originalError?.constructor?.name || 'Exception',
+            traceId:
+              originalError?.traceId ||
+              formattedError.extensions?.traceId ||
+              'no-trace-id',
+          },
+        };
+      },
     }),
+
     CatalogModule,
     AuthModule,
   ],
   providers: [
+    TraceMiddleware,
     Reflector,
     GracefulShutdownService,
     {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    {
       provide: APP_GUARD,
-      useClass: GqlThrottlerGuard, // Use the custom guard that handles both REST and GraphQL
+      useClass: GqlThrottlerGuard,
     },
     {
       provide: APP_GUARD,
@@ -80,8 +115,12 @@ import { MediaModule } from './modules/media/media.module';
     },
     {
       provide: APP_INTERCEPTOR,
-      useClass: MetricsInterceptor, // This applies the tracker globally
+      useClass: MetricsInterceptor,
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(TraceMiddleware).forRoutes('*');
+  }
+}

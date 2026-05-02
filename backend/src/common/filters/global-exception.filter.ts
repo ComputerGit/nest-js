@@ -8,12 +8,11 @@ import {
 import { HttpAdapterHost } from '@nestjs/core';
 import { GqlArgumentsHost, GqlContextType } from '@nestjs/graphql';
 import { BaseException } from '../exceptions/base.exception';
-import { TRACE_REQUEST_KEY } from 'src/shared/trace/trace.constants';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
-
+  TRACE_REQUEST_KEY = 'traceId';
   catch(exception: unknown, host: ArgumentsHost) {
     const { httpAdapter } = this.httpAdapterHost;
 
@@ -24,7 +23,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       const ctx = gqlHost.getContext();
       const req = ctx.req; // ✅ this is the real Express request with traceId
 
-      const traceId = req?.[TRACE_REQUEST_KEY];
+      const traceId = req?.[this.TRACE_REQUEST_KEY];
 
       if (exception instanceof Error) {
         (exception as any).traceId = traceId;
@@ -66,7 +65,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     // 5️⃣ Placeholder for TraceId (Phase 5 setup)
-    const traceId = request[TRACE_REQUEST_KEY] || 'temp-trace-id-1234';
+    const traceId = request[this.TRACE_REQUEST_KEY] || 'temp-trace-id-1234';
 
     // 6️⃣ Construct your exact JSON Contract
     const errorResponse = {

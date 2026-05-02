@@ -10,7 +10,6 @@ type Category {
 
 type Mutation {
   addProductImage(altText: String, imageUrl: String!, productId: ID!): Product!
-  getSignedUploadUrl(contentType: String!, filename: String!): SignedUrlResponse!
 }
 
 type Product {
@@ -31,9 +30,4 @@ type ProductImage {
 
 type Query {
   getCatalog(limit: Int! = 20, offset: Int! = 0): [Product!]!
-}
-
-type SignedUrlResponse {
-  publicUrl: String!
-  uploadUrl: String!
 }
