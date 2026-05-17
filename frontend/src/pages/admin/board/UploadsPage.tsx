@@ -62,6 +62,11 @@ export default function UploadsPage() {
           selectedCategory={activeCategory}
           onFilesSelected={handleFilesSelected}
         />
+        {stagedFiles.length > 0 && (
+          <p className="mt-3 text-sm text-slate-500">
+            {stagedFiles.length} file{stagedFiles.length === 1 ? "" : "s"} selected
+          </p>
+        )}
       </div>
     </div>
   );

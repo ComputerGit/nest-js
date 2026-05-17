@@ -1,6 +1,6 @@
 // src/entities/upload/api/index.ts
 
-import apiClient from "../../../infrastructure/http/client";
+import apiClient from "../../../infrastructure/http/api-client";
 import type { UploadCategory } from "../model/upload.types";
 
 export interface PresignedUrlPayload {
@@ -21,11 +21,10 @@ export interface PresignedUrlResponse {
 export const fetchPresignedUrl = async (
   payload: PresignedUrlPayload,
 ): Promise<PresignedUrlResponse> => {
-  const { data } = await apiClient.post<PresignedUrlResponse>(
+  return apiClient.post<PresignedUrlResponse>(
     "/uploads/presigned-url",
     payload,
   );
-  return data;
 };
 
 // 2. PUT the file directly to Cloudflare/GCP

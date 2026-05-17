@@ -5,7 +5,7 @@ import { EmployeeModule } from './modules/employee/employee.module';
 import { HealthModule } from './health/health.module';
 import { TerminusModule } from '@nestjs/terminus';
 import { GracefulShutdownService } from './infrastructure/lifecycle/graceful-shutdown.service';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import {
   APP_FILTER,
   APP_GUARD,
@@ -13,7 +13,7 @@ import {
   Reflector,
 } from '@nestjs/core';
 import { RolesGuard } from './common/guards/roles.guard';
-import { CacheModule } from './infrastructure/cache/cache.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { QuotesModule } from './modules/quotes/quotes.module';
 import { PrometheusModule } from './infrastructure/monitoring/prometheus.module';
@@ -27,6 +27,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { TraceMiddleware } from './common/middleware/trace.middleware';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { UploadsModule } from './modules/uploads/module/uploads.module'; // ✅ import the UploadsModule
+import { NotificationModule } from './infrastructure/notifications/notification.module';
 
 @Module({
   imports: [
@@ -53,11 +54,12 @@ import { UploadsModule } from './modules/uploads/module/uploads.module'; // ✅ 
     }),
 
     ThrottlerModule.forRoot({
-      throttlers: [{ ttl: 60, limit: 100 }],
+      throttlers: [{ name: 'default', ttl: 60, limit: 100 }],
     }),
 
+    NotificationModule,
     TerminusModule,
-    CacheModule,
+    RedisModule,
     HealthModule,
     UploadsModule, // ✅ added
     EmployeeModule,
@@ -104,6 +106,10 @@ import { UploadsModule } from './modules/uploads/module/uploads.module'; // ✅ 
     {
       provide: APP_FILTER,
       useClass: GlobalExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
     },
     {
       provide: APP_GUARD,

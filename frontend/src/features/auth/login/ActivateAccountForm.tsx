@@ -20,7 +20,7 @@ type ActivationDTO = z.infer<typeof activationSchema>;
 
 export const ActivateAccountForm = () => {
   const isPending = false;
-  const error = null as any;
+  const error = null as Error | null;
 
   const form = useForm<ActivationDTO>({
     resolver: zodResolver(activationSchema),

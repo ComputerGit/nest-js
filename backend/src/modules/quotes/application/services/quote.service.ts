@@ -1,5 +1,4 @@
-// src/modules/quotes/application/services/quote.service.ts
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Quote } from '../../infrastructure/persistence/mongo/quote.schema';
@@ -7,14 +6,18 @@ import { CreateQuoteDto } from '../dto/create-quote.dto';
 import { QuoteMapper } from 'src/infrastructure/mappers/quote.mapper';
 import { InjectMetric } from '@willsoto/nestjs-prometheus';
 import { Counter } from 'prom-client';
-import { ClientKafka } from '@nestjs/microservices';
+import { NotificationDispatcher } from 'src/infrastructure/notifications/queue/notification.dispatcher';
+import {
+  NotificationCategory,
+  NotificationPriority,
+  NotificationStatus,
+  NotificationType,
+} from 'src/infrastructure/notifications/core/types/notification.types';
 
 @Injectable()
-export class QuoteService implements OnModuleInit {
+export class QuoteService {
   private readonly logger = new Logger(QuoteService.name);
-  private kafkaReady = false;
 
-  // 🔒 Secure Backend Pricing Configuration
   private readonly PRICING = {
     baseBhk: {
       '1 BHK': 100000,
@@ -24,10 +27,10 @@ export class QuoteService implements OnModuleInit {
     },
     rooms: {
       living: 30000,
-      kitchen: 20000, // Modular kitchens cost more
+      kitchen: 20000,
       bedroom: 30000,
       bathroom: 20000,
-      dining: 30000, // Dining rooms are optional, so default to 0 if not provided`
+      dining: 30000,
     },
     packageMultiplier: {
       Essential: 1.0,
@@ -40,75 +43,63 @@ export class QuoteService implements OnModuleInit {
     @InjectModel(Quote.name) private quoteModel: Model<Quote>,
     @InjectMetric('quotes_created_total')
     private readonly quotesCreatedCounter: Counter<string>,
-    @Inject('KAFKA_SERVICE') private readonly kafkaClient: ClientKafka,
+    private readonly notificationDispatcher: NotificationDispatcher,
   ) {}
 
-  async onModuleInit() {
-    this.kafkaClient.subscribeToResponseOf('quote.created');
-
-    try {
-      await this.kafkaClient.connect();
-      this.kafkaReady = true;
-    } catch (error) {
-      this.logger.warn(
-        'Kafka unavailable. Quote events will be skipped until it becomes reachable.',
-      );
-    }
-  }
-
-  // 🧠 The Calculation Engine
   private calculateEstimate(dto: CreateQuoteDto): number {
     const baseCost = this.PRICING.baseBhk[dto.bhkType] || 0;
-
     const roomCost =
       dto.rooms.living * this.PRICING.rooms.living +
       dto.rooms.kitchen * this.PRICING.rooms.kitchen +
       dto.rooms.bedroom * this.PRICING.rooms.bedroom +
       dto.rooms.bathroom * this.PRICING.rooms.bathroom +
       (dto.rooms.dining ?? 0) * this.PRICING.rooms.dining;
-
     const multiplier = this.PRICING.packageMultiplier[dto.package] || 1.0;
-
     return (baseCost + roomCost) * multiplier;
   }
 
-  // 🚀 The Main Request Handler
   async createQuoteRequest(dto: CreateQuoteDto) {
     try {
-      // 1. Backend calculates the price
       const calculatedPrice = this.calculateEstimate(dto);
-
-      // 2. Attach the secure calculation to the data payload
       const quoteData = QuoteMapper.toPersistence(dto, calculatedPrice);
-
-      // 3. Save to MongoDB
       const newQuote = new this.quoteModel(quoteData);
       const savedQuote = await newQuote.save();
 
-      // 🟢 4. SUCCESS METRIC: Increment the counter!
       this.quotesCreatedCounter.inc({ status: 'success' });
 
-      if (this.kafkaReady) {
-        this.kafkaClient.emit('quote.created', {
-          quoteId: savedQuote._id,
+      await this.notificationDispatcher.dispatch({
+        notificationId: savedQuote._id.toString(),
+        traceId: `tr-${Date.now()}`,
+        type: 'EMAIL' as NotificationType,
+        priority: 'high' as NotificationPriority,
+        category: 'TRANSACTIONAL' as NotificationCategory,
+        recipient: {
+          email: dto.email,
+          name: dto.name || 'Valued Client',
+          userId: savedQuote._id.toString(),
+        },
+        subject: 'JC Interiors - Your Estimate is Ready',
+        templateName: 'quote-estimate',
+        templateData: {
+          name: dto.name,
           bhkType: dto.bhkType,
           estimatedPrice: calculatedPrice,
-          timestamp: new Date().toISOString(),
-        });
-      }
+          package: dto.package,
+        },
+        status: 'PENDING' as NotificationStatus,
+        attempts: 0,
+        createdAt: new Date(),
+        metadata: {},
+      });
 
-      // 5. Respond to the Frontend with the final number
       return {
         success: true,
         message: 'Quote generated successfully',
         quoteId: savedQuote._id,
-        estimatedPrice: calculatedPrice, // Send only the final result!
+        estimatedPrice: calculatedPrice,
       };
     } catch (error) {
-      // 🔴 6. FAILURE METRIC: Track failed quote attempts
       this.quotesCreatedCounter.inc({ status: 'failed' });
-
-      // Re-throw the error so your global exception filter catches it
       throw error;
     }
   }

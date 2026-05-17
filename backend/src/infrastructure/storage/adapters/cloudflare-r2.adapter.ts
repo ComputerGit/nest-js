@@ -14,7 +14,6 @@ import {
 } from '../interface/storage.interface';
 import { InfrastructureException } from 'src/common/exceptions/infrastructure.exception';
 import { MediaErrorCode } from 'src/common/constants/error-codes.generated';
-import { from } from 'rxjs';
 
 @Injectable()
 export class CloudflareR2Adapter implements IStorageProvider {
@@ -49,13 +48,16 @@ export class CloudflareR2Adapter implements IStorageProvider {
   async generatePresignedUrl(
     fileKey: string,
     mimeType: string,
-    expiresInSeconds = 300,
+    expiresInSeconds = 60,
+    fileSize?: number,
+    checksum?: string,
   ): Promise<PresignedUrlResponse> {
     try {
       const command = new PutObjectCommand({
         Bucket: this.bucket,
         Key: fileKey,
         ContentType: mimeType,
+        ...(fileSize ? { ContentLength: fileSize } : {}),
       });
 
       const uploadUrl = await getSignedUrl(this.client, command, {
@@ -67,6 +69,7 @@ export class CloudflareR2Adapter implements IStorageProvider {
         fileKey,
         mimeType,
         expiresInSeconds,
+        fileSize,
       });
 
       return {

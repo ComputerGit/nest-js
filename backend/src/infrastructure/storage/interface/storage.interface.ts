@@ -1,3 +1,5 @@
+// src/infrastructure/storage/interface/storage.interface.ts
+
 export const I_STORAGE_PROVIDER = Symbol('I_STORAGE_PROVIDER');
 
 export interface PresignedUrlResponse {
@@ -11,5 +13,6 @@ export interface IStorageProvider {
     fileKey: string,
     mimeType: string,
     expireInSeconds?: number,
+    fileSize?: number, // ← add this for ContentLength enforcement
   ): Promise<PresignedUrlResponse>;
 }

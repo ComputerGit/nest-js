@@ -132,7 +132,7 @@ export const FaqSection = () => {
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-4 mb-10 justify-center">
+        <div className="flex overflow-x-auto pb-4 md:pb-0 md:flex-wrap gap-3 md:gap-4 mb-10 justify-start md:justify-center no-scrollbar">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
 
@@ -149,7 +149,7 @@ export const FaqSection = () => {
 
                   setActiveId(firstInCategory || null);
                 }}
-                className={`px-6 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all duration-300 ${
+                className={`whitespace-nowrap px-5 md:px-6 py-2 md:py-2.5 rounded-full text-[10px] md:text-xs font-bold tracking-wide transition-all duration-300 ${
                   isActive
                     ? "text-blue-600 shadow-[inset_4px_4px_8px_#A3B1C6,inset_-4px_-4px_8px_#FFFFFF]"
                     : "text-slate-500 shadow-[6px_6px_12px_#A3B1C6,-6px_-6px_12px_#FFFFFF] hover:text-slate-700"
@@ -162,7 +162,7 @@ export const FaqSection = () => {
         </div>
 
         {/* FAQ LIST */}
-        <div className="space-y-6">
+        <div className="space-y-4 md:space-y-6">
           {filteredFaqs.length > 0 ? (
             filteredFaqs.map((faq) => {
               const isActive = activeId === faq.id;
@@ -174,15 +174,15 @@ export const FaqSection = () => {
                 >
                   <button
                     onClick={() => setActiveId(isActive ? null : faq.id)}
-                    className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
+                    className="w-full flex items-center justify-between p-5 md:p-6 text-left focus:outline-none"
                   >
                     <div className="flex flex-col gap-1 pr-4">
-                      <span className="text-blue-500 text-[0.65rem] font-bold tracking-widest uppercase">
+                      <span className="text-blue-500 text-[0.6rem] md:text-[0.65rem] font-bold tracking-widest uppercase">
                         {faq.category}
                       </span>
 
                       <span
-                        className={`text-sm md:text-base font-bold transition-all duration-300 ${
+                        className={`text-xs md:text-base font-bold transition-all duration-300 ${
                           isActive
                             ? "text-blue-700 tracking-wide"
                             : "text-slate-700"
@@ -193,14 +193,14 @@ export const FaqSection = () => {
                     </div>
 
                     <div
-                      className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 ${
+                      className={`shrink-0 w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all duration-500 ${
                         isActive
                           ? "shadow-[inset_3px_3px_6px_#A3B1C6,inset_-3px_-3px_6px_#FFFFFF] text-blue-600 rotate-180"
                           : "shadow-[4px_4px_8px_#A3B1C6,-4px_-4px_8px_#FFFFFF] text-slate-500"
                       }`}
                     >
                       <svg
-                        className="w-4 h-4"
+                        className="w-3 h-3 md:w-4 md:h-4"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -223,8 +223,8 @@ export const FaqSection = () => {
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-6 pb-6 pt-2">
-                        <p className="text-slate-600 text-sm leading-relaxed font-medium">
+                      <div className="px-5 md:px-6 pb-5 md:pb-6 pt-2">
+                        <p className="text-slate-600 text-xs md:text-sm leading-relaxed font-medium">
                           {faq.answer}
                         </p>
                       </div>

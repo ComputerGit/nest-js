@@ -1,14 +1,23 @@
 import React from "react";
 
 // Define the shape based on your GraphQL Schema
-interface ProductProps {
-  product: {
-    id: string;
+export interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  category?: {
+    id?: string;
     name: string;
-    price: number;
-    category: { name: string };
-    images: { url: string; alt: string }[];
   };
+  images?: {
+    url: string;
+    alt?: string;
+  }[];
+}
+
+interface ProductProps {
+  product: Product;
 }
 
 export const ProductCard = React.memo(({ product }: ProductProps) => {

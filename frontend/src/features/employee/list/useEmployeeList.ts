@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { Employee } from "../../../entities/employee/models/employee.model";
 import { employeeApi } from "../../../infrastructure/api/employee.api";
 
 export function useEmployeeList() {
-  const [employees, setEmployees] = useState<Employee[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { data, isLoading, error } = useQuery<Employee[], Error>({
+    queryKey: ["employees"],
+    queryFn: employeeApi.getAll,
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    employeeApi
-      .getAll()
-      .then(setEmployees)
-      .catch(() => setError("Failed to load employees"))
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { employees, loading, error };
+  return {
+    employees: data ?? [],
+    loading: isLoading,
+    error: error ? "Failed to load employees" : null,
+  };
 }

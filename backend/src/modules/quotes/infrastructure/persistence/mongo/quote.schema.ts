@@ -5,45 +5,45 @@ import { Document } from 'mongoose';
 
 @Schema({ _id: false })
 class RoomCounts {
-  @Prop({ required: true, default: 0 }) living: number;
-  @Prop({ required: true, default: 0 }) kitchen: number;
-  @Prop({ required: true, default: 0 }) bedroom: number;
-  @Prop({ required: true, default: 0 }) bathroom: number;
-  @Prop({ required: true, default: 0 }) dining: number;
+  @Prop({ required: true, default: 0 }) living!: number;
+  @Prop({ required: true, default: 0 }) kitchen!: number;
+  @Prop({ required: true, default: 0 }) bedroom!: number;
+  @Prop({ required: true, default: 0 }) bathroom!: number;
+  @Prop({ required: true, default: 0 }) dining!: number;
 }
 
 @Schema({ timestamps: true })
 export class Quote extends Document {
   @Prop({ required: true })
-  bhkType: string;
+  bhkType!: string;
 
   @Prop({ type: RoomCounts, required: true })
-  rooms: RoomCounts;
+  rooms!: RoomCounts;
 
   @Prop({ required: true })
-  package: string;
+  package!: string;
 
   @Prop({ required: true })
-  name: string;
+  name!: string;
 
   @Prop({ required: true })
-  phone: string;
+  phone!: string;
 
   @Prop({ required: true })
-  email: string;
+  email!: string;
 
   @Prop({ required: true })
-  estimatedPrice: number;
+  estimatedPrice!: number;
 
   // Lead lifecycle
   @Prop({ default: 'NEW_LEAD', index: true })
-  leadStatus: string;
+  leadStatus!: string;
 
   @Prop({ default: 'UNCONTACTED' })
-  contactStatus: string;
+  contactStatus!: string;
 
   @Prop({ default: 'PENDING' })
-  dealStatus: string;
+  dealStatus!: string;
 }
 
 export const QuoteSchema = SchemaFactory.createForClass(Quote);

@@ -1,9 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
 @Injectable()
-export class RedisService {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
 
   // Singleton Redis client instance
@@ -11,13 +16,19 @@ export class RedisService {
 
   constructor(private config: ConfigService) {}
 
-  /*
-   * Creates or returns a single Redis client (Singleton Pattern)
-   */
-  createClient(): Redis {
-    // If client already exists, reuse it
+  onModuleInit() {
+    this.getClient();
+  }
+
+  onModuleDestroy() {
     if (this.client) {
-      this.logger.log('♻️ Reusing existing Redis connection');
+      this.logger.log('🔌 Disconnecting from Redis (Graceful Shutdown)');
+      this.client.quit();
+    }
+  }
+
+  getClient(): Redis {
+    if (this.client) {
       return this.client;
     }
 

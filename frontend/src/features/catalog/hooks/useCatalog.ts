@@ -2,6 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { request, gql } from "graphql-request";
 import { useCatalogStore } from "../store/useCatalogStore";
 import { useMemo, useCallback } from "react";
+import { API_BASE_URL } from "../../../infrastructure/config/env";
+import type { Product } from "../components/ProductCard";
+
+interface CatalogQueryResponse {
+  getCatalog: Product[];
+}
 
 // 1. Define the GraphQL Query
 const GET_CATALOG = gql`
@@ -16,11 +22,14 @@ const GET_CATALOG = gql`
         alt
       }
       category {
+        id
         name
       }
     }
   }
 `;
+
+const GRAPHQL_URL = API_BASE_URL.replace(/\/api\/v1\/?$/, "/graphql");
 
 export const useCatalog = () => {
   // Grab state from Zustand
@@ -30,7 +39,10 @@ export const useCatalog = () => {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["catalog", limit, offset],
     queryFn: async () =>
-      request("http://localhost:3000/graphql", GET_CATALOG, { limit, offset }),
+      request<CatalogQueryResponse>(GRAPHQL_URL, GET_CATALOG, {
+        limit,
+        offset,
+      }),
   });
 
   // 3. Performance Optimization: Client-side Filtering
@@ -38,7 +50,7 @@ export const useCatalog = () => {
   const filteredProducts = useMemo(() => {
     if (!data?.getCatalog) return [];
 
-    return data.getCatalog.filter((product: any) => {
+    return data.getCatalog.filter((product) => {
       const matchesSearch = product.name
         .toLowerCase()
         .includes(searchQuery.toLowerCase());

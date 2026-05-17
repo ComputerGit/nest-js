@@ -7,6 +7,7 @@
     "dev": "echo 'FRONTEND STARTING...' && vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "openapi:generate": "openapi-typescript http://localhost:3000/api/docs-json -o src/infrastructure/openapi/schema.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,10 +17,10 @@
     "@hookform/resolvers": "^5.2.2",
     "@tabler/icons-react": "^3.36.1",
     "@tanstack/react-query": "^5.90.20",
-    "axios": "^1.13.5",
     "framer-motion": "^12.35.2",
     "graphql-request": "^7.4.0",
     "lucide-react": "^0.577.0",
+    "openapi-fetch": "^0.17.0",
     "postcss-preset-mantine": "^1.18.0",
     "postcss-simple-vars": "^7.0.1",
     "react": "^19.2.0",
@@ -44,6 +45,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "openapi-typescript": "^7.13.0",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.1",
     "typescript": "~5.9.3",

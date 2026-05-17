@@ -17,6 +17,7 @@ import {
 } from 'src/modules/uploads/domain/entities/media-asset.entity';
 import type { IMediaAssetRepository } from 'src/modules/uploads/domain/repositories/media-asset.repository.interface';
 import { MEDIA_ASSET_REPOSITORY } from 'src/modules/uploads/domain/repositories/media-asset.repository.interface';
+import { FileItemDto } from '../dto/generate-url.dto';
 
 @Injectable()
 export class UploadsService {
@@ -27,56 +28,64 @@ export class UploadsService {
   ) {}
 
   async generateUploadUrl(
-    contentType: string,
-    category: string,
+    files: FileItemDto[],
     providerType: SupportedProvider,
     uploadedBy: UploadedBy,
-    fileName: string,
-    fileSize: number,
-  ): Promise<PresignedUrlResponse> {
-    const [baseType, extension] = contentType.split('/');
-
-    const folderType =
-      baseType === 'image'
-        ? 'images'
-        : baseType === 'video'
-          ? 'videos'
-          : 'documents';
-
-    const fileKey = `catalog/${folderType}/${category}/${uuidv4()}.${extension}`;
-
+  ): Promise<PresignedUrlResponse[]> {
     const storageEngine = this.storageFactory.getProvider(providerType);
+    const results: PresignedUrlResponse[] = [];
 
-    let result: PresignedUrlResponse;
+    for (const file of files) {
+      const [baseType, extension] = file.mimeType.split('/');
 
-    try {
-      result = await storageEngine.generatePresignedUrl(fileKey, contentType);
-    } catch (error) {
-      throw new InfrastructureException(
-        'Failed to generate upload URL from cloud provider',
-        MediaErrorCode.PRESIGNED_URL_FAILED,
-        HttpStatus.SERVICE_UNAVAILABLE,
-      );
+      const folderType =
+        baseType === 'image'
+          ? 'images'
+          : baseType === 'video'
+            ? 'videos'
+            : 'documents';
+
+      const fileKey = `catalog/${folderType}/${file.category}/${uuidv4()}-${extension}`;
+
+      let result: PresignedUrlResponse;
+
+      try {
+        result = await storageEngine.generatePresignedUrl(
+          fileKey,
+          file.mimeType,
+          60,
+          file.fileSize,
+        );
+      } catch (error) {
+        throw new InfrastructureException(
+          `Failed to generate presigned URL for ${file.fileName}`,
+          MediaErrorCode.PRESIGNED_URL_FAILED,
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      // ✅ create pending record
+      // it is for DB consistency to ensure that we have a record of the upload attempt,
+      // even if the client fails to confirm it later.
+      const asset = MediaAsset.createPending({
+        publicUrl: result.publicUrl,
+        fileKey,
+        fileName: file.fileName,
+        mimeType: file.mimeType,
+        fileSize: file.fileSize,
+        category: file.category,
+        folder: 'catalog',
+        provider: providerType,
+        uploadedBy,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      await this.mediaAssetRepository.create(asset);
+
+      results.push(result);
     }
-
-    // ✅ create pending record
-    const asset = MediaAsset.createPending({
-      publicUrl: result.publicUrl,
-      fileKey,
-      fileName,
-      mimeType: contentType,
-      fileSize,
-      category,
-      folder: 'catalog',
-      provider: providerType,
-      uploadedBy,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-
-    await this.mediaAssetRepository.create(asset);
-
-    return result;
+    return results;
   }
 
   // add this method to existing UploadsService

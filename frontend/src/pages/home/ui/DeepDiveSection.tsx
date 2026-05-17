@@ -97,7 +97,7 @@ const generateParticles = () => {
 
 export const ProjectJourneySection = () => {
   const [activeStep, setActiveStep] = useState(0);
-  const particles = useMemo(generateParticles, []);
+  const particles = useMemo(() => generateParticles(), []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -188,7 +188,7 @@ export const ProjectJourneySection = () => {
       `}</style>
 
       <section
-        className="relative py-32 overflow-hidden bg-[#0b0f1a]"
+        className="relative py-20 md:py-32 overflow-hidden bg-[#0b0f1a]"
         style={{ perspective: "1200px" }}
       >
         {/* Floating JC Letters */}
@@ -236,20 +236,20 @@ export const ProjectJourneySection = () => {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6" style={{ zIndex: 2 }}>
-          <h2 className="text-center text-4xl md:text-5xl font-semibold text-white mb-24 fade-up">
+          <h2 className="text-center text-3xl md:text-5xl font-semibold text-white mb-16 md:mb-24 fade-up">
             From Idea → Execution
           </h2>
 
-          <div className="relative flex flex-col md:flex-row md:justify-between items-center md:items-start gap-16 md:gap-0">
+          <div className="relative flex flex-col md:flex-row md:justify-between items-center md:items-start gap-12 md:gap-0">
             <div className="hidden md:block absolute left-0 right-0 top-10 h-[2px] bg-white/10" />
-            <div className="md:hidden absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-white/10" />
+            <div className="md:hidden absolute top-0 bottom-0 left-8 w-[2px] bg-white/10" />
 
             <div
               className="hidden md:block absolute top-10 h-[3px] bg-gradient-to-r from-[#C5A059] to-[#13503B] progress-h"
               style={{ width: `${pct}%` }}
             />
             <div
-              className="md:hidden absolute left-1/2 -translate-x-1/2 w-[3px] bg-gradient-to-b from-[#C5A059] to-[#13503B] progress-v"
+              className="md:hidden absolute left-8 w-[3px] bg-gradient-to-b from-[#C5A059] to-[#13503B] progress-v"
               style={{ height: `${pct}%` }}
             />
 
@@ -260,10 +260,10 @@ export const ProjectJourneySection = () => {
               return (
                 <div
                   key={index}
-                  className="flex md:flex-col items-center text-center md:w-[180px] relative gap-6 md:gap-0 fade-up"
+                  className="flex flex-row md:flex-col items-center text-left md:text-center w-full md:w-[180px] relative gap-6 md:gap-0 fade-up"
                 >
                   <div
-                    className={`step-circle relative w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center
+                    className={`step-circle relative shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center z-10
                     ${
                       active
                         ? "bg-[#13503B] border border-[#C5A059] shadow-[0_0_30px_rgba(197,160,89,0.8)]"
@@ -272,7 +272,7 @@ export const ProjectJourneySection = () => {
                     style={{ transform: active ? "scale(1.08)" : "scale(1)" }}
                   >
                     <Icon
-                      size={28}
+                      size={24}
                       className={active ? "text-[#C5A059]" : "text-white/40"}
                     />
                     {active && (
@@ -280,9 +280,9 @@ export const ProjectJourneySection = () => {
                     )}
                   </div>
 
-                  <div className="md:mt-6 text-left md:text-center max-w-[200px]">
-                    <h3 className="text-white font-semibold">{step.title}</h3>
-                    <p className="text-white/60 text-sm mt-1">{step.desc}</p>
+                  <div className="md:mt-6 flex-1 md:flex-none">
+                    <h3 className="text-white font-semibold text-base md:text-lg">{step.title}</h3>
+                    <p className="text-white/60 text-xs md:text-sm mt-1 max-w-[200px]">{step.desc}</p>
                   </div>
                 </div>
               );

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ApiError } from "../../../infrastructure/http/client";
+import type { ApiError } from "../../../infrastructure/http/api-client";
 import type { AuthUser } from "../login/types";
 import { getCurrentUser } from "./api";
 

@@ -1,3 +1,4 @@
+# backend\src\common\constants\errors\auth.yml
 Auth:
   INVALID_CREDENTIALS:
     code: 'AUTH_001'

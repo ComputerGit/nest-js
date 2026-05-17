@@ -1,6 +1,7 @@
-import { createContext, useReducer, type ReactNode } from "react";
+import { useReducer, type ReactNode } from "react";
 import { COLUMNS, MOCK_CARDS } from "../../shared/constants/boardConstants";
 import type { BoardAction, BoardState } from "../../shared/types";
+import { BoardContext } from "./BoardContext";
 
 // Initial state of the board, containing columns, cards, search query, and active card ID
 const initialState: BoardState = {
@@ -47,17 +48,6 @@ function boardReducer(state: BoardState, action: BoardAction): BoardState {
       return state;
   }
 }
-
-// BoardContextValue defines the shape of the context value,
-// including the current state and a dispatch function to update the state
-interface BoardContextValue {
-  state: BoardState;
-  dispatch: React.Dispatch<BoardAction>;
-}
-
-// Create a context for the board, initialized with null to enforce usage within a provider
-// The BoardContext will be used by components to access the board state and dispatch actions
-export const BoardContext = createContext<BoardContextValue | null>(null);
 
 // funtion component that provides the board context to its children
 // It uses the useReducer hook to manage the board state and dispatch actions to update it

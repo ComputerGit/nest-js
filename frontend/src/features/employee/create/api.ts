@@ -1,4 +1,4 @@
-import apiClient from "../../../infrastructure/http/client";
+import apiClient from "../../../infrastructure/http/api-client";
 import type { CreateEmployeeDto } from "../types/create-employee.dto";
 
 export interface CreateEmployeeResponse {
@@ -8,5 +8,5 @@ export interface CreateEmployeeResponse {
 export const createEmployee = async (
   data: CreateEmployeeDto,
 ): Promise<CreateEmployeeResponse> => {
-  return apiClient.post("/employees", data) as Promise<CreateEmployeeResponse>;
+  return apiClient.post<CreateEmployeeResponse>("/employees", data);
 };

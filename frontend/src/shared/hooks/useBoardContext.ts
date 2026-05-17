@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { BoardContext } from "../../app/providers/BoardProvider";
+import { BoardContext } from "../../app/providers/BoardContext";
 
 // Custom hook to access the board context
 // This hook ensures that components using it are wrapped within a BoardProvider
